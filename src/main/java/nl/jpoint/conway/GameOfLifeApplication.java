@@ -16,7 +16,7 @@ public class GameOfLifeApplication extends Application {
 
     @Override
     public void start(Stage stage) {
-        double probability = 0.2D;
+        double probability = 0.1D;
         GameGrid grid = new GameGrid(800, 600);
         grid.randomize(probability);
 
@@ -87,6 +87,7 @@ public class GameOfLifeApplication extends Application {
         for (int row = 0; row < grid.getHeight(); row++) {
             for (int col = 0; col < grid.getWidth(); col++) {
                 if (grid.isAlive(row, col)) {
+                    gc.setFill(grid.getColor(row, col));
                     gc.fillRect(col * scaleFactor, row * scaleFactor, scaleFactor, scaleFactor);
                 }
             }

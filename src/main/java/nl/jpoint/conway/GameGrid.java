@@ -1,15 +1,20 @@
 package nl.jpoint.conway;
 
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+
 public class GameGrid {
-    
+
     private final int width;
     private final int height;
     private final boolean[][] grid;
+    private final Paint[][] colors;
 
     public GameGrid(int width, int height) {
         this.width = width;
         this.height = height;
         this.grid = initGrid(width, height);
+        this.colors = initColors(width, height);
     }
 
     private static boolean[][] initGrid(int width, int height) {
@@ -17,6 +22,17 @@ public class GameGrid {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
                 grid[col][row] = false;
+            }
+        }
+        return grid;
+    }
+
+    private static Paint[][] initColors(int width, int height) {
+        Paint[][] grid = new Paint[width][height];
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                grid[col][row] = Color.rgb(3, 201, 169)
+                        .deriveColor(0, 0.8, 1, 0.8);
             }
         }
         return grid;
@@ -33,7 +49,7 @@ public class GameGrid {
     public boolean isAlive(int row, int col) {
         return grid[col][row];
     }
-    
+
     public void randomize(double probability) {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
@@ -51,44 +67,62 @@ public class GameGrid {
     }
 
     public void evolve() {
+        boolean[][] newGrid = initGrid(width, height);
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
-                // apply rules
                 int liveNeighbours = countLiveNeighbours(col, row);
                 // any live cell
                 if (grid[col][row]) {
-                    // rule 1: underpopulation
                     if (liveNeighbours < 2) {
-                        grid[col][row] = false;
+                        // rule 1: underpopulation
+                        newGrid[col][row] = false;
+                    } else if (liveNeighbours == 2 || liveNeighbours == 3) {
+                        // rule 2: survival
+                        newGrid[col][row] = true;
+                    } else { // if (liveNeighbours > 3) {
+                        // rule 3: overpopulation
+                        newGrid[col][row] = false;
                     }
-                    // rule 3: overpopulation
-                    if (liveNeighbours > 3) {
-                        grid[col][row] = false;
-                    }
-                    // a dead cell can come to life by reproduction
                 } else if (liveNeighbours == 3) {
                     // rule 4: reproduction
-                    grid[col][row] = true;
+                    newGrid[col][row] = true;
                 }
+            }
+        }
+        this.copyFromGrid(newGrid);
+    }
+
+    private void copyFromGrid(boolean[][] source) {
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                grid[col][row] = source[col][row];
             }
         }
     }
 
     private int countLiveNeighbours(int col, int row) {
         int aliveNeighbors = 0;
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                if (i == 0 && j == 0) {
+
+        // Check all 8 neighboring cells around (col, row) with toroidal wrapping
+        for (int dCol = -1; dCol <= 1; dCol++) {
+            for (int dRow = -1; dRow <= 1; dRow++) {
+                // Skip the cell itself
+                if (dCol == 0 && dRow == 0) {
                     continue;
                 }
-                if (col + i < 0 || col + i >= width || row + j < 0 || row + j >= height) {
-                    continue;
-                }
-                if (grid[col + i][row + j]) {
+                // Wrap around edges (toroidal grid)
+                int nCol = (col + dCol + width) % width;
+                int nRow = (row + dRow + height) % height;
+
+                if (grid[nCol][nRow]) {
                     aliveNeighbors++;
                 }
             }
         }
         return aliveNeighbors;
+    }
+
+    public Paint getColor(int row, int col) {
+        return colors[col][row];
     }
 }
