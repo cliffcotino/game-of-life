@@ -50,6 +50,10 @@ public class GameGrid {
         return grid[col][row];
     }
 
+    public void setAlive(int row, int col) {
+        this.grid[col][row] = true;
+    }
+
     public void randomize(double probability) {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {

@@ -8,12 +8,15 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 public class GameOfLifeApplication extends Application {
 
+    private final int scaleFactor = 10;
+    
     @Override
     public void start(Stage stage) {
         double probability = 0.1D;
@@ -23,9 +26,15 @@ public class GameOfLifeApplication extends Application {
         Canvas canvas = new Canvas(grid.getWidth(), grid.getHeight());
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
+        // Register mouse click handler to capture x/y within the Canvas
+        canvas.setOnMouseClicked(event -> {
+            registerClick(event, grid, canvas);
+            drawGrid(gc, grid);
+        });
+
         GameLoop gameLoop = new GameLoop(4);
         gameLoop.setOnUpdate(() -> {
-            updateGrid(gc, grid);
+            drawGrid(gc, grid);
             grid.evolve();
         });
 
@@ -41,11 +50,11 @@ public class GameOfLifeApplication extends Application {
         });
         Button buttonClear = createButton("Clear", event -> {
             grid.clear();
-            updateGrid(gc, grid);
+            drawGrid(gc, grid);
         });
         Button buttonRandomize = createButton("Randomize", event -> {
             grid.randomize(probability);
-            updateGrid(gc, grid);
+            drawGrid(gc, grid);
         });
 
         ButtonBar buttonBar = new ButtonBar();
@@ -67,15 +76,28 @@ public class GameOfLifeApplication extends Application {
         stage.setOnCloseRequest(event -> gameLoop.stop());
     }
 
+    private void registerClick(MouseEvent event, GameGrid grid, Canvas canvas) {
+        // X and Y relative to the Canvas node (not screen coordinates)
+        double x = event.getX();
+        double y = event.getY();
+
+        // Clamp to canvas bounds just in case
+        x = Math.max(0, Math.min(x, canvas.getWidth()));
+        y = Math.max(0, Math.min(y, canvas.getHeight()));
+
+        int col = (int) (x / scaleFactor);
+        int row = (int) (y / scaleFactor);
+
+        grid.setAlive(row, col);
+    }
+
     private static Button createButton(String text, EventHandler<Event> action) {
         Button button = new Button(text);
         button.setOnAction(action::handle);
         return button;
     }
 
-    private static void updateGrid(GraphicsContext gc, GameGrid grid) {
-        final int scaleFactor = 10;
-
+    private void drawGrid(GraphicsContext gc, GameGrid grid) {
         // Clear and redraw each frame
         gc.clearRect(0, 0, grid.getWidth(), grid.getHeight());
 
