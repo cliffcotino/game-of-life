@@ -88,7 +88,7 @@ public class GameOfLifeApplication extends Application {
         int col = (int) (x / scaleFactor);
         int row = (int) (y / scaleFactor);
 
-        grid.setAlive(row, col);
+        grid.toggleAlive(row, col);
     }
 
     private static Button createButton(String text, EventHandler<Event> action) {
