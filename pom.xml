@@ -31,7 +31,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>${javafx.maven.plugin.version}</version>
                 <configuration>
-                    <mainClass>nl.jpoint.conway.HelloFX</mainClass>
+                    <mainClass>nl.jpoint.conway.GameOfLifeApplication</mainClass>
                 </configuration>
             </plugin>
         </plugins>

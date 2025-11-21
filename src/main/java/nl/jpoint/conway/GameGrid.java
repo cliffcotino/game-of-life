@@ -41,8 +41,8 @@ public class GameGrid {
             }
         }
     }
-    
-    public void evolveCells() {
+
+    public void evolve() {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
                 // apply rules
@@ -57,11 +57,11 @@ public class GameGrid {
                     if (liveNeighbours > 3) {
                         grid[col][row] = false;
                     }
+                    // a dead cell can come to life by reproduction
                 } else if (liveNeighbours == 3) {
                     // rule 4: reproduction
                     grid[col][row] = true;
                 }
-                
             }
         }
     }
@@ -82,5 +82,13 @@ public class GameGrid {
             }
         }
         return aliveNeighbors;
+    }
+
+    public void clear() {
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                grid[col][row] = false;
+            }
+        }
     }
 }
