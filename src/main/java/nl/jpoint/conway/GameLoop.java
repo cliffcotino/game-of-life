@@ -2,7 +2,7 @@ package nl.jpoint.conway;
 
 import javafx.animation.AnimationTimer;
 
-public class Engine {
+public class GameLoop {
 
     private AnimationTimer gameLoop;
     private Runnable onUpdate;

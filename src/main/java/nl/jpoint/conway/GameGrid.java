@@ -37,8 +37,50 @@ public class GameGrid {
     public void randomize() {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
-                grid[col][row] = Math.random() < 0.5;
+                grid[col][row] = Math.random() < 0.25;
             }
         }
+    }
+    
+    public void evolveCells() {
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                // apply rules
+                int liveNeighbours = countLiveNeighbours(col, row);
+                // any live cell
+                if (grid[col][row]) {
+                    // rule 1: underpopulation
+                    if (liveNeighbours < 2) {
+                        grid[col][row] = false;
+                    }
+                    // rule 3: overpopulation
+                    if (liveNeighbours > 3) {
+                        grid[col][row] = false;
+                    }
+                } else if (liveNeighbours == 3) {
+                    // rule 4: reproduction
+                    grid[col][row] = true;
+                }
+                
+            }
+        }
+    }
+
+    private int countLiveNeighbours(int col, int row) {
+        int aliveNeighbors = 0;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (i == 0 && j == 0) {
+                    continue;
+                }
+                if (col + i < 0 || col + i >= width || row + j < 0 || row + j >= height) {
+                    continue;
+                }
+                if (grid[col + i][row + j]) {
+                    aliveNeighbors++;
+                }
+            }
+        }
+        return aliveNeighbors;
     }
 }
