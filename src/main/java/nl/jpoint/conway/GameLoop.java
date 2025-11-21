@@ -30,27 +30,17 @@ public class GameLoop {
             @Override
             public void handle(long now) {
                 if (now - lastUpdate >= targetFrameTime) {
-                    update();
+                    onUpdate.run();
                     lastUpdate = now;
                 }
             }
         };
         gameLoop.start();
+        running = true;
     }
     
-    public void pause() {
-        gameLoop.stop();
-    }
-
-    public void start() {
-        play();
-    }
-
     public void stop() {
-        pause();
-    }
-
-    private void update() {
-        onUpdate.run();
+        gameLoop.stop();
+        running = false;
     }
 }

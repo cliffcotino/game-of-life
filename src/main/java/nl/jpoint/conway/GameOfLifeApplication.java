@@ -16,31 +16,40 @@ public class GameOfLifeApplication extends Application {
 
     @Override
     public void start(Stage stage) {
-        GameGrid grid = new GameGrid(640, 480);
-        grid.randomize();
+        double probability = 0.2D;
+        GameGrid grid = new GameGrid(800, 600);
+        grid.randomize(probability);
 
         Canvas canvas = new Canvas(grid.getWidth(), grid.getHeight());
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        GameLoop gameLoop = new GameLoop(24);
+        GameLoop gameLoop = new GameLoop(4);
         gameLoop.setOnUpdate(() -> {
             updateGrid(gc, grid);
             grid.evolve();
         });
 
-        Button buttonPlay = createButton("Play", event -> gameLoop.play());
-        Button buttonPause = createButton("Pause", event -> gameLoop.pause());
+        Button buttonAction = createButton("Pause", event -> {
+            Button button = (Button) event.getSource();
+            if (gameLoop.isRunning()) {
+                gameLoop.stop();
+                button.setText("Play");
+            } else {
+                gameLoop.play();
+                button.setText("Pause");
+            }
+        });
         Button buttonClear = createButton("Clear", event -> {
             grid.clear();
             updateGrid(gc, grid);
         });
         Button buttonRandomize = createButton("Randomize", event -> {
-            grid.randomize();
+            grid.randomize(probability);
             updateGrid(gc, grid);
         });
 
         ButtonBar buttonBar = new ButtonBar();
-        buttonBar.getButtons().addAll(buttonPlay, buttonPause, buttonClear, buttonRandomize);
+        buttonBar.getButtons().addAll(buttonAction, buttonClear, buttonRandomize);
 
         VBox root = new VBox();
         root.getChildren().add(buttonBar);

@@ -34,10 +34,18 @@ public class GameGrid {
         return grid[col][row];
     }
     
-    public void randomize() {
+    public void randomize(double probability) {
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
-                grid[col][row] = Math.random() < 0.25;
+                grid[col][row] = Math.random() < probability;
+            }
+        }
+    }
+
+    public void clear() {
+        for (int row = 0; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                grid[col][row] = false;
             }
         }
     }
@@ -82,13 +90,5 @@ public class GameGrid {
             }
         }
         return aliveNeighbors;
-    }
-
-    public void clear() {
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                grid[col][row] = false;
-            }
-        }
     }
 }
