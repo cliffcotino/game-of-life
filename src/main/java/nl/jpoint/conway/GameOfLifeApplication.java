@@ -9,6 +9,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -16,79 +17,85 @@ import javafx.stage.Stage;
 public class GameOfLifeApplication extends Application {
 
     private final int scaleFactor = 10;
-    
-    @Override
-    public void start(Stage stage) {
-        double probability = 0.1D;
-        GameGrid grid = new GameGrid(800, 600);
-        grid.randomize(probability);
+    private final double initialPopulationDensity = 0.15D;
+    private final Pane root;
+    private final Canvas gameCanvas;
+    private final GameGrid gameGrid;
+    private final GameLoop gameLoop;
 
-        Canvas canvas = new Canvas(grid.getWidth(), grid.getHeight());
-        GraphicsContext gc = canvas.getGraphicsContext2D();
+    public GameOfLifeApplication() {
+        this.gameGrid = new GameGrid(800, 600);
+        this.gameGrid.randomize(initialPopulationDensity);
 
-        // Register mouse click handler to capture x/y within the Canvas
-        canvas.setOnMouseClicked(event -> {
-            registerClick(event, grid, canvas);
-            drawGrid(gc, grid);
+        this.gameCanvas = new Canvas(gameGrid.getWidth(), gameGrid.getHeight());
+        this.gameCanvas.setOnMouseClicked(event -> {
+            registerClick(event);
+            drawGrid();
         });
 
-        GameLoop gameLoop = new GameLoop(4);
-        gameLoop.setOnUpdate(() -> {
-            drawGrid(gc, grid);
-            grid.evolve();
+        this.gameLoop = new GameLoop(4);
+        this.gameLoop.setOnUpdate(() -> {
+            drawGrid();
+            gameGrid.evolve();
         });
 
-        Button buttonAction = createButton("Pause", event -> {
+        this.root = new VBox();
+        this.root.getChildren().add(createButtonBar());
+        this.root.getChildren().add(gameCanvas);
+    }
+
+    private ButtonBar createButtonBar() {
+        Button actionButton = createButton("Pause", event -> {
             Button button = (Button) event.getSource();
             if (gameLoop.isRunning()) {
                 gameLoop.stop();
                 button.setText("Play");
             } else {
-                gameLoop.play();
+                gameLoop.start();
                 button.setText("Pause");
             }
         });
-        Button buttonClear = createButton("Clear", event -> {
-            grid.clear();
-            drawGrid(gc, grid);
+        Button clearButton = createButton("Clear", event -> {
+            gameGrid.clear();
+            drawGrid();
         });
-        Button buttonRandomize = createButton("Randomize", event -> {
-            grid.randomize(probability);
-            drawGrid(gc, grid);
+        Button randomizeButton = createButton("Randomize", event -> {
+            gameGrid.randomize(initialPopulationDensity);
+            drawGrid();
         });
 
         ButtonBar buttonBar = new ButtonBar();
-        buttonBar.getButtons().addAll(buttonAction, buttonClear, buttonRandomize);
+        buttonBar.getButtons().addAll(actionButton, clearButton, randomizeButton);
+        return buttonBar;
+    }
 
-        VBox root = new VBox();
-        root.getChildren().add(buttonBar);
-        root.getChildren().add(canvas);
-
+    @Override
+    public void start(Stage stage) {
         Scene scene = new Scene(root);
         stage.setTitle("Game of Life");
         stage.setScene(scene);
         stage.show();
 
         // Start the game loop
-        gameLoop.play();
+        gameLoop.start();
 
         // Stop engine when window closes
         stage.setOnCloseRequest(event -> gameLoop.stop());
     }
 
-    private void registerClick(MouseEvent event, GameGrid grid, Canvas canvas) {
+    private void registerClick(MouseEvent event) {
         // X and Y relative to the Canvas node (not screen coordinates)
         double x = event.getX();
         double y = event.getY();
 
         // Clamp to canvas bounds just in case
-        x = Math.max(0, Math.min(x, canvas.getWidth()));
-        y = Math.max(0, Math.min(y, canvas.getHeight()));
+        x = Math.max(0, Math.min(x, gameCanvas.getWidth()));
+        y = Math.max(0, Math.min(y, gameCanvas.getHeight()));
 
         int col = (int) (x / scaleFactor);
         int row = (int) (y / scaleFactor);
 
-        grid.toggleAlive(row, col);
+        gameGrid.toggleAlive(row, col);
     }
 
     private static Button createButton(String text, EventHandler<Event> action) {
@@ -97,37 +104,37 @@ public class GameOfLifeApplication extends Application {
         return button;
     }
 
-    private void drawGrid(GraphicsContext gc, GameGrid grid) {
-        // Clear and redraw each frame
-        gc.clearRect(0, 0, grid.getWidth(), grid.getHeight());
+    private void drawGrid() {
+        GraphicsContext gc = gameCanvas.getGraphicsContext2D();
 
+        gc.clearRect(0, 0, gameGrid.getWidth() * scaleFactor, gameGrid.getHeight() * scaleFactor);
+
+        // grid line settings
         gc.setStroke(Color.LIGHTGRAY);
         gc.setLineWidth(1);
 
-        // draw live cells
-        gc.setFill(Color.DARKGREY);
-        for (int row = 0; row < grid.getHeight(); row++) {
-            for (int col = 0; col < grid.getWidth(); col++) {
-                if (grid.isAlive(row, col)) {
-                    gc.setFill(grid.getColor(row, col));
-                    gc.fillRect(col * scaleFactor, row * scaleFactor, scaleFactor, scaleFactor);
-                }
-            }
-        }
-
         // draw rows
-        for (int row = 0; row <= grid.getHeight(); row += scaleFactor) {
-            gc.strokeLine(0, row, grid.getWidth(), row);
+        for (int row = 0; row <= gameGrid.getHeight(); row += scaleFactor) {
+            gc.strokeLine(0, row, gameGrid.getWidth(), row);
         }
 
         // draw columns
-        for (int col = 0; col <= grid.getWidth(); col += scaleFactor) {
-            gc.strokeLine(col, 0, col, grid.getHeight());
+        for (int col = 0; col <= gameGrid.getWidth(); col += scaleFactor) {
+            gc.strokeLine(col, 0, col, gameGrid.getHeight());
+        }
+        
+        // draw live cells
+        for (int row = 0; row < gameGrid.getHeight(); row++) {
+            for (int col = 0; col < gameGrid.getWidth(); col++) {
+                if (gameGrid.isAlive(row, col)) {
+                    gc.setFill(gameGrid.getColor(row, col));
+                    gc.fillRect(col * scaleFactor, row * scaleFactor, scaleFactor, scaleFactor);
+                }
+            }
         }
     }
 
     public static void main(String[] args) {
         launch();
     }
-
 }

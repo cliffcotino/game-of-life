@@ -22,7 +22,7 @@ public class GameLoop {
         this.onUpdate = onUpdate;
     }
     
-    public void play() {
+    public void start() {
         if (gameLoop != null) {
             gameLoop.stop();
         }
