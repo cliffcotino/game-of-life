@@ -17,7 +17,7 @@ import javafx.stage.Stage;
 public class GameOfLifeApplication extends Application {
 
     private final int scaleFactor = 10;
-    private final int framesPerSecond = 24;
+    private final int framesPerSecond = 12;
     private final double initialPopulationDensity = 0.15D;
     private final Pane root;
     private final Canvas gameCanvas;
