@@ -40,8 +40,7 @@ public class GameGrid {
         Paint[][] grid = new Paint[width][height];
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
-                grid[col][row] = Color.rgb(3, 201, 169)
-                        .deriveColor(0, 0.8, 1, 0.8);
+                grid[col][row] = Color.DARKORANGE;
             }
         }
         return grid;
@@ -110,17 +109,18 @@ public class GameGrid {
     private int countLiveNeighbours(int col, int row) {
         int aliveNeighbors = 0;
 
-        // Check all 8 neighboring cells around (col, row) with toroidal wrapping
+        // Check all 8 neighboring cells around (col, row)
         for (int dCol = -1; dCol <= 1; dCol++) {
             for (int dRow = -1; dRow <= 1; dRow++) {
                 // Skip the cell itself
                 if (dCol == 0 && dRow == 0) {
                     continue;
                 }
-                // Wrap around edges (toroidal grid)
-                int nCol = (col + dCol + width) % width;
-                int nRow = (row + dRow + height) % height;
-
+                int nCol = (col + dCol);
+                int nRow = (row + dRow);
+                if (nRow < 0 || nCol < 0 || nRow >= height || nCol >= width) {
+                    continue;
+                }
                 if (grid[nCol][nRow]) {
                     aliveNeighbors++;
                 }
