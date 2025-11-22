@@ -3,6 +3,8 @@ package nl.jpoint.conway;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 
+import java.util.function.BiFunction;
+
 public class GameGrid {
 
     private final int width;
@@ -13,15 +15,22 @@ public class GameGrid {
     public GameGrid(int width, int height) {
         this.width = width;
         this.height = height;
-        this.grid = initGrid(width, height);
+        this.grid = initGrid(width, height, (row, col) -> false);
         this.colors = initColors(width, height);
     }
 
-    private static boolean[][] initGrid(int width, int height) {
+    public GameGrid(int width, int height, boolean[][] grid, Paint[][] colors) {
+        this.width = width;
+        this.height = height;
+        this.grid = grid;
+        this.colors = colors;
+    }
+
+    private static boolean[][] initGrid(int width, int height, BiFunction<Integer, Integer, Boolean> f) {
         boolean[][] grid = new boolean[width][height];
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
-                grid[col][row] = false;
+                grid[col][row] = f.apply(row, col);
             }
         }
         return grid;
@@ -50,58 +59,52 @@ public class GameGrid {
         return grid[col][row];
     }
 
-    public void toggleAlive(int row, int col) {
-        this.grid[col][row] = !this.grid[col][row];
+    public GameGrid randomize(double probability) {
+        boolean[][] newGrid = initGrid(width, height, (r, c) -> Math.random() < probability);
+        return new GameGrid(width, height, newGrid, colors);
     }
 
-    public void randomize(double probability) {
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                grid[col][row] = Math.random() < probability;
-            }
-        }
+    public GameGrid clear() {
+        boolean[][] newGrid = initGrid(width, height, (r, c) -> false);
+        return new GameGrid(width, height, newGrid, colors);
     }
 
-    public void clear() {
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                grid[col][row] = false;
+    public GameGrid toggleAlive(int row, int col) {
+        boolean[][] newGrid = initGrid(width, height, (r, c) -> {
+            if (r == row && c == col) {
+                return !this.grid[c][r];
+            } else {
+                return this.grid[c][r];
             }
-        }
+        });
+        return new GameGrid(width, height, newGrid, colors);
     }
 
-    public void evolve() {
-        boolean[][] newGrid = initGrid(width, height);
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                int liveNeighbours = countLiveNeighbours(col, row);
-                // any live cell
-                if (grid[col][row]) {
-                    if (liveNeighbours < 2) {
-                        // rule 1: underpopulation
-                        newGrid[col][row] = false;
-                    } else if (liveNeighbours == 2 || liveNeighbours == 3) {
-                        // rule 2: survival
-                        newGrid[col][row] = true;
-                    } else { // if (liveNeighbours > 3) {
-                        // rule 3: overpopulation
-                        newGrid[col][row] = false;
-                    }
-                } else if (liveNeighbours == 3) {
-                    // rule 4: reproduction
-                    newGrid[col][row] = true;
-                }
-            }
-        }
-        this.copyFromGrid(newGrid);
+    public GameGrid evolve() {
+        boolean[][] newGrid = initGrid(width, height, this::evolveCell);
+        return new GameGrid(width, height, newGrid, colors);
     }
 
-    private void copyFromGrid(boolean[][] source) {
-        for (int row = 0; row < height; row++) {
-            for (int col = 0; col < width; col++) {
-                grid[col][row] = source[col][row];
+    private boolean evolveCell(int row, int col) {
+        boolean answer = grid[col][row];
+        int liveNeighbours = countLiveNeighbours(col, row);
+        // any live cell
+        if (grid[col][row]) {
+            if (liveNeighbours < 2) {
+                // rule 1: underpopulation
+                answer = false;
+            } else if (liveNeighbours == 2 || liveNeighbours == 3) {
+                // rule 2: survival
+                answer = true;
+            } else { // if (liveNeighbours > 3) {
+                // rule 3: overpopulation
+                answer = false;
             }
+        } else if (liveNeighbours == 3) {
+            // rule 4: reproduction
+            answer = true;
         }
+        return answer;
     }
 
     private int countLiveNeighbours(int col, int row) {
